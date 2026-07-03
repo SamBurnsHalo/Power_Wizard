@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Power Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="assets/halo-logo.png">
+    <link rel="stylesheet" href="styles.css">
+   
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="assets/halo-logo.png" alt="Halo">
+          <div>
+            <p class="eyebrow">Power planning</p>
+            <h1>Power Calculator</h1>
+          </div>
+        </div>
+
+        <label class="field field--title" for="project-date">
+          <span>Date</span>
+          <input id="project-date" type="text" value="" aria-label="Date">
+        </label>
+
+        <label class="field field--title" for="project-title">
+          <span>Project</span>
+          <input id="project-title" type="text" value="Power Calculator - Custom Build" aria-label="Project">
+        </label>
+
+        <label class="field field--title" for="venue-name">
+          <span>Venue</span>
+          <input id="venue-name" type="text" value="" aria-label="Venue">
+        </label>
+
+        <button id="save-button" class="button no-export" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
+            <path d="M17 21v-8H7v8"></path>
+            <path d="M7 3v5h8"></path>
+          </svg>
+          Save
+        </button>
+
+        <button id="load-button" class="button button--ghost no-export" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <path d="M7 10l5 5 5-5"></path>
+            <path d="M12 15V3"></path>
+          </svg>
+          Load
+        </button>
+
+        <button id="reset-button" class="button button--ghost no-export" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+            <path d="M3 4v6h6"></path>
+          </svg>
+          Reset
+        </button>
+
+        <button id="export-pdf-button" class="button button--ghost no-export" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M12 18v-6"></path>
+            <path d="m9 15 3 3 3-3"></path>
+          </svg>
+          PDF
+        </button>
+      </header>
+
+      <section class="status-panel" id="status-panel" aria-live="polite"></section>
+
+      <div class="view-tabs" role="tablist" aria-label="Main views">
+        <button id="load-groups-tab" class="view-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="load-groups-panel">
+          Load groups
+        </button>
+       
+        <button id="power-plan-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="power-plan-panel">
+          PowerPlan
+        </button>
+        <button id="power-plan-export-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="power-plan-export-panel">
+          PowerPlan export
+        </button>
+        <button id="distro-tab" class="view-tab no-export" type="button" role="tab" aria-selected="false" aria-controls="distro-panel">
+          Distro
+        </button>
+      </div>
+
+      <section id="power-plan-panel" class="panel panel--power-plan" hidden>
+        <div class="power-plan-shell">
+          <div class="power-plan-header ">
+            <div>
+              <p class="eyebrow">Routing</p>
+              <h2>PowerPlan</h2>
+            </div>
+            <div class="power-plan-header__actions no-export">
+              <button id="planner-smart-balance" class="button button--ghost" type="button">Smart Balance</button>
+            </div>
+          </div>
+
+          <div class="power-plan-workspace">
+            <aside class="power-plan-sidebar no-export">
+              <details class="power-plan-accordion" closed>
+                <summary class="power-plan-accordion__summary">
+                  <span class="eyebrow">Inputs</span>
+                  <strong>Source power</strong>
+                </summary>
+                <div id="planner-source-toolbar" class="planner-palette-list"></div>
+              </details>
+
+              <details class="power-plan-accordion" closed>
+                <summary class="power-plan-accordion__summary">
+                  <span class="eyebrow">Distros</span>
+                  <strong>Available distros</strong>
+                </summary>
+                <div id="planner-distro-list" class="planner-palette-list"></div>
+              </details>
+
+              <details class="power-plan-accordion" open>
+                <summary class="power-plan-accordion__summary">
+                  <span class="eyebrow">Loads</span>
+                  <strong>Loads to supply</strong>
+                </summary>
+                <div id="planner-group-list" class="planner-palette-list"></div>
+              </details>
+            </aside>
+
+            <section id="planner-canvas" class="planner-canvas" aria-label="PowerPlan canvas">
+              <canvas id="planner-canvas-surface" class="planner-canvas__surface" aria-hidden="true"></canvas>
+              <div id="planner-link-layer" class="planner-link-layer"></div>
+              <div id="planner-nodes-layer" class="planner-nodes-layer"></div>
+              <div class="planner-canvas__hint">
+                Drag source power, distros, and loads in from the left. Each dropped item becomes a card on the canvas.
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="power-plan-export-panel" class="panel panel--power-plan-export" hidden>
+        <div class="power-plan-export">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Document View</p>
+              <h2>PowerPlan export</h2>
+            </div>
+            <div class="section-actions ">
+              <button id="power-plan-export-rotate" class="button button--ghost no-export" type="button">Rotate diagram</button>
+            </div>
+          </div>
+          <div id="power-plan-export-content" class="power-plan-export__content"></div>
+        </div>
+      </section>
+
+      <section id="load-groups-panel" class="panel panel--load">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Inputs</p>
+            <h2>Equipment Load</h2>
+          </div>
+          <div class="section-actions">
+            <label class="field panel-hours" for="power-factor">
+              <span>Power factor</span>
+              <input id="power-factor" type="number" min="0.1" max="1" step="0.1" value="0.8" aria-label="Power factor">
+            </label>
+            <div class="load-total" aria-live="polite">
+              <span>Project Draw</span>
+              <strong id="equipment-total-kw">0 kW</strong>
+            </div>
+            <button id="add-row" class="button no-export" type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              Add group
+            </button>
+          </div>
+        </div>
+        <div id="group-list" class="group-list"></div>
+      </section>
+
+      <section id="distro-panel" class="panel panel--distro no-export" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Distribution</p>
+            <h2>Distros</h2>
+          </div>
+          <button id="add-distro" class="button no-export" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 5v14"></path>
+              <path d="M5 12h14"></path>
+            </svg>
+            Add distro
+          </button>
+        </div>
+        <div id="distro-list" class="distro-list"></div>
+      </section>
+
+    </main>
+
+    <div id="load-dialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="load-dialog-title" hidden>
+      <div class="modal__backdrop" data-close-load></div>
+      <section class="modal__panel">
+        <div class="modal__header">
+          <div>
+            <p class="eyebrow">Saved jobs</p>
+            <h2 id="load-dialog-title">Load Project</h2>
+          </div>
+          <button id="close-load-dialog" class="icon-button no-export" type="button" aria-label="Close saved jobs">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="saved-project-list" class="saved-project-list"></div>
+      </section>
+    </div>
+
+    <div id="distro-dialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="distro-dialog-title" hidden>
+      <div class="modal__backdrop" data-close-distro></div>
+      <section class="modal__panel modal__panel--distro">
+        <div class="modal__header">
+          <div>
+            <p class="eyebrow">Distribution</p>
+            <h2 id="distro-dialog-title">Edit Distro</h2>
+          </div>
+          <button id="close-distro-dialog" class="icon-button no-export" type="button" aria-label="Close distro editor">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="distro-editor">
+          <label class="field">
+            <span>Distro name</span>
+            <strong id="distro-name-preview" class="distro-name-preview">1 x Choose input - 0 outputs</strong>
+          </label>
+          <label class="field">
+            <span>Input feed</span>
+            <select id="distro-input-feed" aria-label="Distro input feed"></select>
+          </label>
+          <label class="field">
+            <span>Image URL</span>
+            <input id="distro-image-url" type="url" inputmode="url" autocomplete="off" aria-label="Distro image URL" placeholder="https://...">
+          </label>
+          <div class="distro-editor__outputs-header" aria-hidden="true">
+            <span>Output feed</span>
+            <span>Qty</span>
+            <span>Delete</span>
+          </div>
+          <div id="distro-editor-outputs" class="distro-editor__outputs"></div>
+          <button id="add-distro-output" class="button button--ghost no-export" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 5v14"></path>
+              <path d="M5 12h14"></path>
+            </svg>
+            Add output
+          </button>
+          <div class="modal__footer distro-editor__footer">
+            <button id="cancel-distro-edit" class="button button--ghost no-export" type="button">Cancel</button>
+            <button id="save-distro" class="button no-export" type="button">Save distro</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <template id="group-template">
+      <article class="kit-card">
+        <div class="kit-card__header">
+          <label class="field kit-card__title">
+            <span>Kit group</span>
+            <input class="group-name" type="text" autocomplete="off" aria-label="Kit group name">
+          </label>
+        <div class="kit-card__totals" aria-live="polite">
+          <label class="field kit-card__supply">
+            <span>Supply feed <span class="group-supply-recommendation danger muted-note"></span></span>
+            <div class="kit-card__supply-control">
+                <select class="group-supply-select" aria-label="Group supply"></select>
+                
+            </div>
+          </label>
+          <label class="field kit-card__supply">
+           
+            <div class="kit-card__supply-control">
+              
+                <label class="field kit-card__supply-count-field">
+                  <span>Supplies</span>
+                  <select class="group-supply-count-select" aria-label="Number of supplies">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                  </select>
+                </label>
+            </div>
+          </label>
+            <div class="load-total load-total--inline kit-card__supply-info">
+              <span>Supply info</span>
+              <strong class="group-supply-info">0 kW / 0%</strong>
+            </div>
+            <div class="load-total load-total--inline kit-card__summary-left">
+              <span>Group Draw</span>
+              <strong class="group-kw">0 kW</strong>
+            </div>
+          </div>
+          <div class="kit-card__actions no-export">
+            <button class="button button--ghost add-item" type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              Item
+            </button>
+            <button class="icon-button duplicate-group" type="button" aria-label="Duplicate kit group">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="8" y="8" width="12" height="12" rx="2"></rect>
+                <path d="M4 16V6a2 2 0 0 1 2-2h10"></path>
+              </svg>
+            </button>
+            <button class="icon-button remove-group" type="button" aria-label="Remove kit group">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="kit-item kit-item--header" aria-hidden="false">
+          <span>Item</span>
+          <span>Qty</span>
+          <span>Watts</span>
+          <span>Demand</span>
+          <span>Total</span>
+          <span class="no-export kit-item__actions-header">Delete</span>
+        </div>
+        <div class="kit-items"></div>
+      </article>
+    </template>
+
+    <template id="distro-template">
+      <article class="distro-card">
+        <div class="distro-card__header">
+          <div class="distro-card__title">
+            <span>Distro name</span>
+            <strong class="distro-name">1 x 0 outputs</strong>
+          </div>
+        </div>
+        <div class="distro-card__media">
+          <img class="distro-image" alt="" hidden>
+        </div><div class="distro-card__footer">
+        <div class="distro-card__body">
+          <p class="distro-card__line"><span>Inputs</span> <strong class="distro-input-line">No input</strong></p>
+          <p class="distro-card__line"><span>Outputs</span> <strong class="distro-output-line">No outputs</strong></p>
+        </div>
+        <div class="distro-card__actions no-export">
+          <button class="icon-button edit-distro" type="button" aria-label="Edit distro">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m4 20 4.5-1 11-11a1.8 1.8 0 1 0-2.5-2.5l-11 11L4 20Z"></path>
+            </svg>
+          </button>
+          <button class="icon-button remove-distro" type="button" aria-label="Remove distro">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div></div>
+      </article>
+    </template>
+
+    <template id="distro-output-template">
+      <div class="distro-editor__output">
+        <select class="table-input distro-editor__output-select" aria-label="Output feed"></select>
+        <input class="table-input distro-editor__output-qty" type="number" min="1" step="1" value="1" aria-label="Output quantity">
+        <button class="icon-button remove-output no-export" type="button" aria-label="Remove output">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </template>
+
+    <template id="kit-item-template">
+      <div class="kit-item">
+        <input class="table-input input-item" type="text" autocomplete="off" placeholder="Item" aria-label="Item name">
+        <input class="table-input input-qty" type="number" min="0" step="1" placeholder="Qty" aria-label="Quantity">
+        <input class="table-input input-watts" type="number" min="0" step="1" placeholder="Watts" aria-label="Watts per item">
+        <div class="percent-cell">
+          <input class="table-input input-demand" type="number" min="0" max="100" step="5" placeholder="Demand" aria-label="Demand percentage">
+        </div>
+        <output class="mono item-total">0 kW</output>
+        <button class="icon-button remove-item no-export" type="button" aria-label="Remove item">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </template>
+
+    <script src="vendor/html2canvas.min.js"></script>
+    <script src="vendor/jspdf.umd.min.js"></script>
+    
+    <script src="app.js"></script>
+   
+  
+  
+  </body>
+</html>
