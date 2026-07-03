@@ -215,8 +215,9 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const filePath = requestUrl.pathname === "/" ? path.join(rootDir, "index.html") : path.join(rootDir, requestUrl.pathname);
-  if (!filePath.startsWith(rootDir)) {
+  const filePath = path.resolve(rootDir, requestUrl.pathname === "/" ? "index.html" : `.${requestUrl.pathname}`);
+  const relativePath = path.relative(rootDir, filePath);
+  if (relativePath.startsWith("..") || path.isAbsolute(relativePath)) {
     res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Forbidden");
     return;
